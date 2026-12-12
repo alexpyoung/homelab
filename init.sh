@@ -133,6 +133,14 @@ lucy() {
   sudo ln -sf "$PWD/lucy.sh" /usr/local/bin/lucy
 }
 
+power() {
+  # Always on, lid closed or not. disablesleep keeps a MacBook awake with the lid shut and
+  # no external display (plain clamshell mode needs one); it applies on battery too.
+  sudo pmset -a disablesleep 1
+  # On AC: never sleep, let the display sleep, keep the network up, wake for network access.
+  sudo pmset -c sleep 0 displaysleep 10 disksleep 0 standby 0 powernap 0 womp 1 tcpkeepalive 1
+}
+
 logs() {
   sudo mkdir -p /usr/local/var/log
   sudo chown "$USER" /usr/local/var/log
@@ -141,6 +149,7 @@ logs() {
 main() {
   cd "$(dirname "$0")" || exit 1
   logs
+  power
   packages
 
   plex
