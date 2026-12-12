@@ -141,6 +141,13 @@ power() {
   sudo pmset -c sleep 0 displaysleep 10 disksleep 0 standby 0 powernap 0 womp 1 tcpkeepalive 1
 }
 
+remotelogin() {
+  # macOS's own sshd (System Settings > General > Sharing > Remote Login), key-only.
+  sudo install -m 644 sshd/homelab.conf /etc/ssh/sshd_config.d/200-homelab.conf
+  sudo systemsetup -f -setremotelogin on
+  [[ -s "$HOME/.ssh/authorized_keys" ]] || echo "remotelogin: add a public key to ~/.ssh/authorized_keys (password logins are off)"
+}
+
 logs() {
   sudo mkdir -p /usr/local/var/log
   sudo chown "$USER" /usr/local/var/log
@@ -150,6 +157,7 @@ main() {
   cd "$(dirname "$0")" || exit 1
   logs
   power
+  remotelogin
   packages
 
   plex
