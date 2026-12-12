@@ -144,7 +144,10 @@ power() {
 remotelogin() {
   # macOS's own sshd (System Settings > General > Sharing > Remote Login), key-only.
   sudo install -m 644 sshd/homelab.conf /etc/ssh/sshd_config.d/200-homelab.conf
-  sudo systemsetup -f -setremotelogin on
+  # Same job as the Sharing toggle; `systemsetup -setremotelogin` would need Full Disk Access.
+  sudo launchctl enable system/com.openssh.sshd
+  sudo launchctl print system/com.openssh.sshd >/dev/null 2>&1 ||
+    sudo launchctl bootstrap system /System/Library/LaunchDaemons/ssh.plist
   [[ -s "$HOME/.ssh/authorized_keys" ]] || echo "remotelogin: add a public key to ~/.ssh/authorized_keys (password logins are off)"
 }
 
