@@ -4,8 +4,12 @@
 <dict>
     <key>Label</key>
     <string>com.homelab.radarr</string>
+    <!-- Wait for the media volume: it can mount after login, and the app must not start without it. -->
     <key>ProgramArguments</key>
     <array>
+        <string>/bin/sh</string>
+        <string>-c</string>
+        <string>until /sbin/mount | /usr/bin/grep -q ' on /Volumes/Lucy '; do sleep 5; done; exec "$0"</string>
         <string>/Applications/Radarr.app/Contents/MacOS/Radarr</string>
     </array>
     <key>RunAtLoad</key>
