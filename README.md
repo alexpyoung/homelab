@@ -40,6 +40,11 @@ $ dig +short seerr.lab.alexyoung.io   # expect the homelab's Tailscale IP
 ```
 $ launchctl kickstart -k gui/$(id -u)/com.homelab.<service>
 ```
+### Eject the Lucy drive
+```
+$ lucy eject   # quits Plex and qBittorrent, then ejects
+```
+They start again on their own when Lucy is plugged back in (`com.homelab.lucy`); `lucy attach` does the same by hand.
 ### Update Plex
 Auto-update is off (it relaunches Plex outside launchd). Install the new version over the old one, then restart `com.homelab.plex`.
 ### Update Seerr

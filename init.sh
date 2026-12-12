@@ -127,6 +127,12 @@ launchagents() {
   ln -sf "$PWD"/launchctl/*.plist "$HOME/Library/LaunchAgents/"
 }
 
+lucy() {
+  # `lucy eject` from anywhere; launchctl/com.homelab.lucy.plist runs `lucy attach` when drives mount.
+  sudo mkdir -p /usr/local/bin
+  sudo ln -sf "$PWD/lucy.sh" /usr/local/bin/lucy
+}
+
 logs() {
   sudo mkdir -p /usr/local/var/log
   sudo chown "$USER" /usr/local/var/log
@@ -146,6 +152,7 @@ main() {
 
   tls
   nginx
+  lucy
   launchagents
 }
 

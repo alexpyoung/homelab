@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.homelab.lucy</string>
+    <!-- Starts Plex and qBittorrent once the Lucy drive is mounted, and restarts them if they came up before it
+         (e.g. Lucy mounting late after a reboot). /Volumes changes on every mount and unmount; lucy.sh does nothing
+         unless Lucy is newly mounted. -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/bin/lucy</string>
+        <string>attach</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>WatchPaths</key>
+    <array>
+        <string>/Volumes</string>
+    </array>
+    <key>StandardOutPath</key>
+    <string>/usr/local/var/log/homelab.lucy.log</string>
+    <key>StandardErrorPath</key>
+    <string>/usr/local/var/log/homelab.lucy.error.log</string>
+</dict>
+</plist>
