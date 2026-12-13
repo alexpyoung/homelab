@@ -114,5 +114,29 @@ Researched, not started. Pick up from here.
 - 2026-11-17: qBittorrent, Radarr, Sonarr and Prowlarr bind `127.0.0.1` (only via nginx and Homepage; verified unreachable on `192.168.1.161`). FlareSolverr publishes `8191` on `127.0.0.1` only, and Seerr listens on `127.0.0.1:5055` via `HOST` in its plist (both 2026-11-17). Still on all interfaces: Plex (expected for local clients).
 - Fix: block incoming connections per app in the macOS firewall, or bind each app to localhost where it supports that. Plex on the LAN is expected (local clients discover it).
 
+### 7. Separate downloads from the library (planned 2026-12-13, deferred)
+**Problem.** qBittorrent's save path, the Sonarr/Radarr root folder and both Plex libraries are all `/Volumes/Lucy/Torrents`. So Plex lists each seeding download beside its imported copy, a torrent whose top folder matches a series folder lands inside it and Sonarr refuses to import it ("Import path is mapped to a series folder": White Lotus S03), and the *arrs warn about downloading into a root folder.
+
+**Facts (2026-12-13 inventory).**
+- Lucy is exFAT: no hardlinks, so every import is a full copy and anything still seeding is stored twice. 4 TB, 1.4 TB free; torrents total 1.7 TB (1.5 TB of it uncategorized, added by hand before the *arrs).
+- Sonarr: 35 series. Radarr: 143 movies. Plex: 143 movies, 805 episodes.
+- Plex items whose only file is a raw download (unknown to Sonarr/Radarr): 8 movies (Belle, Code 3, Coming to America, Flow, Forrest Gump, Spider-Man: Far from Home and No Way Home, Stephen Curry: Underrated) and 336 episodes across 32 shows (Andor, The Mandalorian, Shōgun, Severance, The Last of Us, Bad Batch…): ~607 GB in 187 torrents. One file (Andor S01E10) has no torrent.
+- Listed twice in Plex (library copy + raw download): 15 movies, 119 episodes.
+- Torrents saved straight into a series folder: The Bear S1–S3 (`The Bear/Season N`), White Lotus S03 (top folder `The White Lotus`).
+
+**Target.** qBittorrent stays on `/Volumes/Lucy/Torrents` (downloads only, no torrent moves). Library moves to `/Volumes/Lucy/Media/{TV,Movies}`: Sonarr/Radarr root folders and Plex libraries. Same volume, so moves are renames.
+
+**Steps.**
+1. `./state.sh backup` (app databases, for rollback).
+2. Add the 32 shows and 8 movies to Sonarr/Radarr and import their raw files. **Open decision:** Move (rename into place; those 187 old torrents stop seeding, no extra space) or Copy (keeps seeding, +607 GB, ~0.8 TB left).
+3. The Bear S1–S3 and White Lotus S03: remove the torrents from qBittorrent keeping files, then Rescan Series so Sonarr adopts files already in the series folder.
+4. Add `Media/TV` and `Media/Movies` as root folders; Sonarr/Radarr mass editor → change root folder with move.
+5. Plex: turn off "Empty trash automatically", repoint TV Shows and Movies from `Torrents` to `Media/TV` and `Media/Movies`, scan, check a watched item kept its state, empty trash, turn the setting back on.
+6. Seerr: run Plex full scan and availability sync; spot-check items.
+7. Duplicate seeding copies: categorized ones are paused at ratio 1 and removed by the *arrs; hand-added ones never are. Size them and decide whether to delete.
+8. Document the layout (root folders, Plex paths, download path) in `.claude/CLAUDE.md`.
+
+**Not chosen.** Reformatting Lucy as APFS (hardlinks would end the double storage) means copying ~2.6 TB off and back.
+
 ## Open questions
 - None. The Plex wrapper script (`plex.sh`) was removed 2026-11-17; the plist runs the app binary directly. If Plex loses access to `/Volumes/Lucy` after a reload, suspect TCC (external volume access) and restore the wrapper or grant Full Disk Access.
