@@ -87,7 +87,8 @@ Goal: easy, resilient access to every service from the host and the tailnet; lim
 - [x] 2026-12-13: log rotation (`newsyslog/homelab.conf`, 10 MB × 3) and a CI workflow (shellcheck, plutil, compose, `nginx -t`). Installed on the host 2026-12-13; `sudo newsyslog -nv` would rotate the Prowlarr, Seerr and Sonarr logs and nginx's access/error logs, and signals nginx via its pid file (853, the launchd-run master). launchd jobs keep writing to the rotated `.0` until they restart, so Seerr's and the *arrs' stdout (the only big ones, and duplicates of their own rotated logs) is no longer logged.
 - [ ] Tighten `_dmarc.alexyoung.io` from `p=none` (added 2026-12-13 for Email Sending) to `p=reject` once nothing but Fastmail and Cloudflare sends as the domain.
 - [ ] 1337x fails with Cloudflare error 1006 (Proton exit IP banned; FlareSolverr can't solve bans). Long-term option: exclude `Prowlarr.app` and `Docker.app` from Proton via its (experimental) macOS split tunneling, keeping qBittorrent pinned to `10.2.0.2`.
-- [ ] qBittorrent opens its main window at launch (no Dock icon). `General\StartMinimized=true` set in `~/.config/qBittorrent/qBittorrent.ini` 2026-11-17; confirm no window shows. Fallback: `qbittorrent-nox` (no macOS build or Homebrew formula: source build or Docker).
+- [ ] qBittorrent opens its main window at launch (no Dock icon). `General\StartMinimized=true` set in `~/.config/qBittorrent/qBittorrent.ini` 2026-11-17: the window still shows. The app has only Qt's `cocoa` platform plugin built in, so `-platform offscreen` isn't an option either. The only fix is `qbittorrent-nox` (no macOS build or Homebrew formula: source build or Docker); set aside 2026-11-17.
+- [ ] qBittorrent still has Local Peer Discovery and UPnP on. Both are LAN-only, but LPD announces your torrents to the home network and UPnP asks the router for a port mapping that does nothing behind the VPN. Turn both off.
 - [x] `init.sh` re-run safety: an earlier version wiped `/opt/seerr/config` (restored from a local APFS snapshot on 2026-11-15). It now skips existing installs, and the stray nested bundles from old runs were deleted 2026-11-16 (apps re-signed ad hoc).
 - [x] nginx has no `default_server`: unknown hosts fall through to the first vhost (FlareSolverr). Add a catch-all returning 444. Done 2026-11-16 (`return 444` + `ssl_reject_handshake`).
 - [x] `homepage.conf` proxies to `localhost:3000`, which nginx tries as `[::1]` first; Homepage only binds `127.0.0.1`, so every request logs a refused connection before falling back. Use `127.0.0.1:3000`. Done 2026-11-16.
@@ -108,6 +109,7 @@ Researched, not started. Pick up from here.
 **`*.lab.alexyoung.io` on home Wi-Fi (off the tailnet)**
 - The names resolve to the Tailscale IP, so they fail off-tailnet. Devices need `192.168.1.161` instead (reserve it via DHCP); nginx and the wildcard cert work unchanged.
 - **Recommended: router DNS override** for `lab.alexyoung.io` + `*.lab.alexyoung.io` → `192.168.1.161`, if the router supports wildcards.
+- **Prerequisite:** today the tailnet is the only guard on the admin apps (Radarr, Sonarr, Prowlarr and qBittorrent skip login for requests from nginx). Before LAN devices can reach nginx, add an allow list to the admin vhosts (radarr, sonarr, prowlarr, qbittorrent, flaresolverr): `allow 127.0.0.1; allow 100.64.0.0/10; deny all;`. Seerr and Homepage stay open to the LAN. Plex apps on the LAN already find the server through plex.tv.
 - Otherwise: a local DNS server (dnsmasq / AdGuard Home / Pi-hole; brings back what was retired and becomes a single point of failure for home DNS), or Tailscale for household members / node sharing for friends.
 - Rejected: separate public names like `*.home.alexyoung.io` → private IP (two names per service; some routers block private IPs in public DNS answers).
 - Devices with their own DNS (VPNs, iCloud Private Relay, browser DNS-over-HTTPS) ignore a router override. This Mac uses `10.2.0.1` (likely a VPN's DNS).
@@ -162,7 +164,7 @@ Leaning backup over mirror: the realistic risks here are deletions and botched m
 1. Scheduled `state.sh backup` (daily launchd job, keeping the last N). Writes to Lucy for now; the second drive (§7) is a better target once it exists.
 2. §7, separate downloads from the library. Blocked on buying a second 4 TB drive; decide mirror vs backup first.
 3. ~~Install log rotation on the host (§5).~~ Done 2026-12-13.
-4. Quick checks: qBittorrent window at launch; DMARC `p=reject` (§5).
+4. Quick checks: DMARC `p=reject` (§5). (The qBittorrent window was checked: it still shows, see §5.)
 5. Per-job failure alerts: the heartbeat only catches the whole Mac going down, so a lego renewal that keeps failing goes unnoticed until the cert expires.
 6. Deferred: 1337x split tunneling (§5), public Seerr and home Wi-Fi access (§6), a way to notice pinned versions falling behind (Renovate for `compose.yaml`).
 
