@@ -151,6 +151,13 @@ remotelogin() {
   [[ -s "$HOME/.ssh/authorized_keys" ]] || echo "remotelogin: add a public key to ~/.ssh/authorized_keys (password logins are off)"
 }
 
+tailnet() {
+  # Open-source tailscaled as a root LaunchDaemon: up at boot, before any login. The GUI app only connects
+  # after login and came back disconnected after restarts. Don't install the app alongside it.
+  # First run only: `sudo tailscale up`, sign in, and disable key expiry for this machine in the admin console.
+  sudo brew services start tailscale
+}
+
 logs() {
   sudo mkdir -p /usr/local/var/log
   sudo chown "$USER" /usr/local/var/log
@@ -162,6 +169,7 @@ main() {
   power
   remotelogin
   packages
+  tailnet
 
   plex
   radarr

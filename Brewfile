@@ -4,4 +4,4 @@ brew "lego"
 brew "node@22" # Seerr runtime and build
 
 cask "docker-desktop" # Homepage and FlareSolverr (compose.yaml)
-cask "tailscale-app"  # the names in public DNS resolve to this machine's Tailscale IP
+brew "tailscale" # tailscaled as a system daemon; the names in public DNS resolve to this machine's Tailscale IP
