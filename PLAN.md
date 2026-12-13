@@ -123,13 +123,14 @@ Researched, not started. Pick up from here.
 - Plex items whose only file is a raw download (unknown to Sonarr/Radarr): 8 movies (Belle, Code 3, Coming to America, Flow, Forrest Gump, Spider-Man: Far from Home and No Way Home, Stephen Curry: Underrated) and 336 episodes across 32 shows (Andor, The Mandalorian, Shōgun, Severance, The Last of Us, Bad Batch…): ~607 GB in 187 torrents. One file (Andor S01E10) has no torrent.
 - Listed twice in Plex (library copy + raw download): 15 movies, 119 episodes.
 - Torrents saved straight into a series folder: The Bear S1–S3 (`The Bear/Season N`), White Lotus S03 (top folder `The White Lotus`).
+- White Lotus S03 is watchable: Sonarr's disk scan adopted the 8 files in place on 2026-12-01 (subfolder `The.White.Lotus.S03.Complete.1080p.WEBRip.AAC5.1.x265-RxB/`), Plex lists 8 episodes, Seerr shows Available. Left over: 8 stale `importPending` entries in Sonarr's queue, and the torrent (category sonarr, ratio 0.21) seeding from inside the series folder, so anything that removes it with its data deletes S03 from the library.
 
 **Target.** qBittorrent stays on `/Volumes/Lucy/Torrents` (downloads only, no torrent moves). Library moves to `/Volumes/Lucy/Media/{TV,Movies}`: Sonarr/Radarr root folders and Plex libraries. Same volume, so moves are renames.
 
 **Steps.**
 1. `./state.sh backup` (app databases, for rollback).
 2. Add the 32 shows and 8 movies to Sonarr/Radarr and import their raw files. **Open decision:** Move (rename into place; those 187 old torrents stop seeding, no extra space) or Copy (keeps seeding, +607 GB, ~0.8 TB left).
-3. The Bear S1–S3 and White Lotus S03: remove the torrents from qBittorrent keeping files, then Rescan Series so Sonarr adopts files already in the series folder.
+3. The Bear S1–S3 and White Lotus S03: remove the torrents from qBittorrent keeping files, then Rescan Series so Sonarr adopts files already in the series folder. For White Lotus, first remove its 8 stale Sonarr queue entries with `removeFromClient=false&blocklist=false&skipRedownload=true`. Do this before step 4, which would move the files out from under the torrent.
 4. Add `Media/TV` and `Media/Movies` as root folders; Sonarr/Radarr mass editor → change root folder with move.
 5. Plex: turn off "Empty trash automatically", repoint TV Shows and Movies from `Torrents` to `Media/TV` and `Media/Movies`, scan, check a watched item kept its state, empty trash, turn the setting back on.
 6. Seerr: run Plex full scan and availability sync; spot-check items.
