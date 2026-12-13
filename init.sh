@@ -151,6 +151,19 @@ remotelogin() {
   [[ -s "$HOME/.ssh/authorized_keys" ]] || echo "remotelogin: add a public key to ~/.ssh/authorized_keys (password logins are off)"
 }
 
+battery() {
+  # The MacBook is always on AC; holding it at 80% slows battery wear. The limit lives in
+  # /opt/homebrew/etc/batt.json. Turn off System Settings > Battery > Optimized Battery Charging.
+  sudo brew services start batt
+  # The daemon takes a few seconds to come up after a first start; only root may change the limit.
+  local i
+  for ((i = 0; i < 30; i++)); do
+    sudo batt limit 80 2>/dev/null && return
+    sleep 1
+  done
+  echo "battery: batt daemon not responding; run 'sudo batt limit 80' later" >&2
+}
+
 tailnet() {
   # Open-source tailscaled as a root LaunchDaemon: up at boot, before any login. The GUI app only connects
   # after login and came back disconnected after restarts. Don't install the app alongside it.
@@ -170,6 +183,7 @@ main() {
   remotelogin
   packages
   tailnet
+  battery
 
   plex
   radarr
