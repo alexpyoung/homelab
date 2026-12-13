@@ -1,6 +1,6 @@
 # PLAN.md
 
-Started 2026-11-15, after ~5 months idle (previous commit 2026-06-09). Last updated 2026-11-17.
+Started 2026-11-15, after ~5 months idle (previous commit 2026-06-09). Last updated 2026-12-13.
 
 ## History
 
@@ -139,6 +139,14 @@ Researched, not started. Pick up from here.
 8. Document the layout (root folders, Plex paths, download path) in `.claude/CLAUDE.md`.
 
 **Not chosen.** Reformatting Lucy as APFS (hardlinks would end the double storage) means copying ~2.6 TB off and back.
+
+### 8. Next, in order (reviewed 2026-12-13)
+1. Scheduled `state.sh backup` (daily launchd job writing to Lucy, keeping the last N). Do it before §7, whose step 1 is a backup.
+2. §7, separate downloads from the library. Blocked on the Move vs Copy decision for the 187 hand-added torrents.
+3. Install log rotation on the host (§5).
+4. Quick checks: qBittorrent window at launch; DMARC `p=reject` (§5).
+5. Per-job failure alerts: the heartbeat only catches the whole Mac going down, so a lego renewal that keeps failing goes unnoticed until the cert expires.
+6. Deferred: 1337x split tunneling (§5), public Seerr and home Wi-Fi access (§6), a way to notice pinned versions falling behind (Renovate for `compose.yaml`).
 
 ## Open questions
 - None. The Plex wrapper script (`plex.sh`) was removed 2026-11-17; the plist runs the app binary directly. If Plex loses access to `/Volumes/Lucy` after a reload, suspect TCC (external volume access) and restore the wrapper or grant Full Disk Access.
