@@ -40,6 +40,11 @@ $ dig +short seerr.lab.alexyoung.io   # expect the homelab's Tailscale IP
 ```
 $ launchctl kickstart -k gui/$(id -u)/com.homelab.<service>
 ```
+### Recover from a network outage
+```
+$ ./heal.sh
+```
+Indexers or downloads stuck after the Mac slept or lost its network: this tests every indexer and download client in Prowlarr, then Sonarr and Radarr (which clears their backoffs), and searches again for everything missing. A `FAIL` line means that indexer is still down. Safe to re-run.
 ### Eject the Lucy drive
 ```
 $ lucy eject   # quits Plex and qBittorrent, then ejects
