@@ -116,34 +116,51 @@ Researched, not started. Pick up from here.
 - 2026-11-17: qBittorrent, Radarr, Sonarr and Prowlarr bind `127.0.0.1` (only via nginx and Homepage; verified unreachable on `192.168.1.161`). FlareSolverr publishes `8191` on `127.0.0.1` only, and Seerr listens on `127.0.0.1:5055` via `HOST` in its plist (both 2026-11-17). Still on all interfaces: Plex (expected for local clients).
 - Fix: block incoming connections per app in the macOS firewall, or bind each app to localhost where it supports that. Plex on the LAN is expected (local clients discover it).
 
-### 7. Separate downloads from the library (planned 2026-12-13, deferred)
+### 7. Separate downloads from the library (planned 2026-12-13; waiting on a second 4 TB drive)
 **Problem.** qBittorrent's save path, the Sonarr/Radarr root folder and both Plex libraries are all `/Volumes/Lucy/Torrents`. So Plex lists each seeding download beside its imported copy, a torrent whose top folder matches a series folder lands inside it and Sonarr refuses to import it ("Import path is mapped to a series folder": White Lotus S03), and the *arrs warn about downloading into a root folder.
 
 **Facts (2026-12-13 inventory).**
 - Lucy is exFAT: no hardlinks, so every import is a full copy and anything still seeding is stored twice. 4 TB, 1.4 TB free; torrents total 1.7 TB (1.5 TB of it uncategorized, added by hand before the *arrs).
+- Lucy is a LaCie Rugged USB-C (spinning disk) and is only ever plugged into this Mac. exFAT was never a deliberate choice (likely the factory format); it also has no journal and gave bogus device ctimes that broke `lucy attach`'s first late-mount check (§5).
+- qBittorrent pauses every torrent at ratio 1 (`max_ratio_act` = pause); Sonarr and Radarr have "Remove Completed" on, so they then remove their category's torrents with data. Hand-added torrents (no category) just stay paused.
 - Sonarr: 35 series. Radarr: 143 movies. Plex: 143 movies, 805 episodes.
 - Plex items whose only file is a raw download (unknown to Sonarr/Radarr): 8 movies (Belle, Code 3, Coming to America, Flow, Forrest Gump, Spider-Man: Far from Home and No Way Home, Stephen Curry: Underrated) and 336 episodes across 32 shows (Andor, The Mandalorian, Shōgun, Severance, The Last of Us, Bad Batch…): ~607 GB in 187 torrents. One file (Andor S01E10) has no torrent.
 - Listed twice in Plex (library copy + raw download): 15 movies, 119 episodes.
 - Torrents saved straight into a series folder: The Bear S1–S3 (`The Bear/Season N`), White Lotus S03 (top folder `The White Lotus`).
-- White Lotus S03 is watchable: Sonarr's disk scan adopted the 8 files in place on 2026-12-01 (subfolder `The.White.Lotus.S03.Complete.1080p.WEBRip.AAC5.1.x265-RxB/`), Plex lists 8 episodes, Seerr shows Available. Left over: 8 stale `importPending` entries in Sonarr's queue, and the torrent (category sonarr, ratio 0.21) seeding from inside the series folder, so anything that removes it with its data deletes S03 from the library.
+- White Lotus S03 is watchable: Sonarr's disk scan adopted the 8 files in place on 2026-12-01 (subfolder `The.White.Lotus.S03.Complete.1080p.WEBRip.AAC5.1.x265-RxB/`), Plex lists 8 episodes, Seerr shows Available. The torrent (ratio 0.21) still seeds from inside the series folder, so removing it with its data deletes S03 from the library. 2026-12-13: its category was cleared (was `sonarr`), so Sonarr no longer tracks it and won't remove it with data at ratio 1; the 8 stale `importPending` queue entries went with it, and Sonarr still has all 8 S03 episode files. Never remove this torrent with its data.
 
-**Target.** qBittorrent stays on `/Volumes/Lucy/Torrents` (downloads only, no torrent moves). Library moves to `/Volumes/Lucy/Media/{TV,Movies}`: Sonarr/Radarr root folders and Plex libraries. Same volume, so moves are renames.
+**Goal.** Separate download and library folders, keep seeding, one copy of each file. That needs **hardlinks**, so Lucy must leave exFAT. Decided 2026-12-13: change nothing on Lucy until a second 4 TB drive arrives (there's no room to reformat in place: macOS can't resize exFAT and the internal disk has 227 GB free).
 
-**Steps.**
+**Target.** Lucy reformatted as **Mac OS Extended (Journaled)**, GPT, still named `Lucy` so no path changes. Not APFS: copy-on-write plus random-order torrent writes fragment a spinning disk. qBittorrent stays on `/Volumes/Lucy/Torrents`; the library moves to `/Volumes/Lucy/Media/{TV,Movies}` (Sonarr/Radarr root folders, Plex libraries). Same volume, so Sonarr/Radarr imports become hardlinks ("Use Hardlinks instead of Copy" is on by default) and library moves are renames. Removing a finished torrent then deletes only its download name.
+
+**Second drive: RAID or backup (to decide).**
+| Option | Protects against | Doesn't | Notes |
+|---|---|---|---|
+| **AppleRAID mirror** (RAID 1, `diskutil appleRAID`) of the two USB drives | One drive dying, with no downtime | Deletions and corruption (mirrored instantly), e.g. an *arr removing a torrent with its data | 4 TB usable. Needs no third drive: `diskutil appleRAID enable mirror` converts a JHFS+ volume in place into an unpaired mirror, `add member` attaches the second disk and rebuilds. Both disks on USB: unplug one and the set runs degraded, then fully rebuilds. Little built-in monitoring: add a `diskutil appleRAID list` check to the alerts (§8). |
+| **Nightly backup** to the second drive (rsync or Carbon Copy Cloner, launchd) | Drive death, deletions, corruption, a bad migration | Downtime while restoring (hours) | 4 TB holds the 2.4 TB in use. Also takes the `state.sh` backups. Media can be re-downloaded, so losing a day of changes is cheap. |
+| 2-bay enclosure with hardware RAID 1 | Drive death; shows up as one disk | Deletions | Needs two bare drives and a third place for the data during setup. Tied to the enclosure's controller. |
+| RAID 0 / concat (8 TB) | Nothing | Either disk failing loses everything | Rejected. |
+
+Leaning backup over mirror: the realistic risks here are deletions and botched moves, which a mirror copies instantly.
+
+**Steps (with the new drive).**
 1. `./state.sh backup` (app databases, for rollback).
-2. Add the 32 shows and 8 movies to Sonarr/Radarr and import their raw files. **Open decision:** Move (rename into place; those 187 old torrents stop seeding, no extra space) or Copy (keeps seeding, +607 GB, ~0.8 TB left).
-3. The Bear S1–S3 and White Lotus S03: remove the torrents from qBittorrent keeping files, then Rescan Series so Sonarr adopts files already in the series folder. For White Lotus, first remove its 8 stale Sonarr queue entries with `removeFromClient=false&blocklist=false&skipRedownload=true`. Do this before step 4, which would move the files out from under the torrent.
-4. Add `Media/TV` and `Media/Movies` as root folders; Sonarr/Radarr mass editor → change root folder with move.
-5. Plex: turn off "Empty trash automatically", repoint TV Shows and Movies from `Torrents` to `Media/TV` and `Media/Movies`, scan, check a watched item kept its state, empty trash, turn the setting back on.
-6. Seerr: run Plex full scan and availability sync; spot-check items.
-7. Duplicate seeding copies: categorized ones are paused at ratio 1 and removed by the *arrs; hand-added ones never are. Size them and decide whether to delete.
-8. Document the layout (root folders, Plex paths, download path) in `.claude/CLAUDE.md`.
+2. Format the new drive as Mac OS Extended (Journaled). Quit the media apps (`lucy eject`'s quit steps, without ejecting), `rsync -a` Lucy onto it (keeps mtimes, so qBittorrent's resume data still matches), and verify with `rsync -anc` before touching Lucy. ~4–5 h each way over USB.
+3. Reformat Lucy (Mac OS Extended (Journaled), named `Lucy`). Then either copy everything back (backup option) or, for a mirror, mount the new drive as `Lucy`, `appleRAID enable mirror` it, and `add member` the erased old disk. `lucy attach`, check qBittorrent for errored torrents (Force recheck those), Plex sees its libraries (re-grant external volume access if macOS asks).
+4. The Bear S1–S3 and White Lotus S03: their torrents save into series folders, so step 5 would move files out from under them. Remove the torrents keeping files (White Lotus is already out of Sonarr's hands) and Rescan Series, or re-add them later pointed at a hardlinked copy.
+5. Add `Media/TV` and `Media/Movies` as root folders; Sonarr/Radarr mass editor → change root folder with move.
+6. Add the 32 shows and 8 movies to Sonarr/Radarr and Manual Import their raw files as **Hardlink**: they keep seeding with no extra space.
+7. Dedupe what's already stored twice (15 movies, 119 episodes): `jdupes -r Torrents Media` (Homebrew) to list, then `-L` to replace identical files with hardlinks.
+8. Plex: turn off "Empty trash automatically", repoint TV Shows and Movies from `Torrents` to `Media/TV` and `Media/Movies`, scan, check a watched item kept its state, empty trash, turn the setting back on.
+9. Seerr: Plex full scan and availability sync; spot-check items.
+10. Seeding: with hardlinks it costs no space, so consider raising qBittorrent's ratio 1 limit or giving the *arr categories their own.
+11. Document the layout and that Torrents and Media must share a volume in `.claude/CLAUDE.md`; mirror or backup job in `init.sh`/launchd as chosen.
 
-**Not chosen.** Reformatting Lucy as APFS (hardlinks would end the double storage) means copying ~2.6 TB off and back.
+**Not chosen.** Staying on exFAT with Copy imports plus seeding limits (two copies only while seeding): workable without a drive, but exFAT offers nothing here. Wiping Lucy and re-downloading: 2.4 TB over the VPN, and old releases may have no seeders.
 
 ### 8. Next, in order (reviewed 2026-12-13)
-1. Scheduled `state.sh backup` (daily launchd job writing to Lucy, keeping the last N). Do it before §7, whose step 1 is a backup.
-2. §7, separate downloads from the library. Blocked on the Move vs Copy decision for the 187 hand-added torrents.
+1. Scheduled `state.sh backup` (daily launchd job, keeping the last N). Writes to Lucy for now; the second drive (§7) is a better target once it exists.
+2. §7, separate downloads from the library. Blocked on buying a second 4 TB drive; decide mirror vs backup first.
 3. ~~Install log rotation on the host (§5).~~ Done 2026-12-13.
 4. Quick checks: qBittorrent window at launch; DMARC `p=reject` (§5).
 5. Per-job failure alerts: the heartbeat only catches the whole Mac going down, so a lego renewal that keeps failing goes unnoticed until the cert expires.
