@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.homelab.qbittorrent-vpn</string>
+    <!-- Re-points qBittorrent's network interface at Proton VPN's tunnel whenever its utunN number changes.
+         Polls: macOS has no file to watch for a tunnel coming up. See qbittorrent-vpn.sh. -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/bin/qbittorrent-vpn</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>StartInterval</key>
+    <integer>30</integer>
+    <key>StandardOutPath</key>
+    <string>/usr/local/var/log/homelab.qbittorrent-vpn.log</string>
+    <key>StandardErrorPath</key>
+    <string>/usr/local/var/log/homelab.qbittorrent-vpn.error.log</string>
+</dict>
+</plist>

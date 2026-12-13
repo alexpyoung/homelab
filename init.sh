@@ -133,6 +133,12 @@ lucy() {
   sudo ln -sf "$PWD/lucy.sh" /usr/local/bin/lucy
 }
 
+qbittorrent_vpn() {
+  # launchctl/com.homelab.qbittorrent-vpn.plist runs it to keep qBittorrent bound to the VPN tunnel.
+  sudo mkdir -p /usr/local/bin
+  sudo ln -sf "$PWD/qbittorrent-vpn.sh" /usr/local/bin/qbittorrent-vpn
+}
+
 power() {
   # Always on, lid closed or not. disablesleep keeps a MacBook awake with the lid shut and
   # no external display (plain clamshell mode needs one); it applies on battery too.
@@ -196,6 +202,7 @@ main() {
   tls
   nginx
   lucy
+  qbittorrent_vpn
   launchagents
 }
 
