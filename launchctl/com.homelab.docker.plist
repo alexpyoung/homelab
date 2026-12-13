@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.homelab.docker</string>
+    <!-- Opens Docker Desktop at login, so the compose containers (restart: unless-stopped) come back after a
+         restart. Replaces Docker's own "Start when you sign in", which lives in its settings, not the repo.
+         `open` returns at once and is a no-op if Docker is already running; Docker supervises itself. -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/open</string>
+        <string>-g</string>
+        <string>-a</string>
+        <string>Docker</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+</dict>
+</plist>
