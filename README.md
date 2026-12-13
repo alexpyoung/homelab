@@ -18,8 +18,8 @@ $ ./state.sh backup /Volumes/Lucy/Backups/homelab
 Run it from the main checkout so it picks up `.env`. Run it again before every move.
 
 On the new machine:
-1. Install Homebrew and the Xcode command line tools, clone this repo. Install Proton VPN, sign in, and turn on connect at launch (WireGuard): qBittorrent only runs over its tunnel (`10.2.0.2`), and `qbittorrent-vpn.sh` keeps it bound there.
-2. `./init.sh`: installs Homebrew packages (including the `tailscaled` system daemon), the apps and Seerr. Then `sudo tailscale up`, sign in, and disable key expiry for the machine in the Tailscale admin console. Open Docker Desktop once so it finishes setup.
+1. Install Homebrew and the Xcode command line tools, clone this repo.
+2. `./init.sh`: installs Homebrew packages (including Proton VPN and the `tailscaled` system daemon), the apps and Seerr. Then `sudo tailscale up`, sign in, and disable key expiry for the machine in the Tailscale admin console. Open Docker Desktop once so it finishes setup. Open Proton VPN, sign in, and turn on connect at launch (WireGuard): qBittorrent only runs over its tunnel (`10.2.0.2`), and `qbittorrent-vpn.sh` keeps it bound there.
 3. `./state.sh restore <archive>` with everything stopped. This puts back each app's settings (bind addresses, auth, libraries), Seerr's database, `.env`, the Plex preferences and `~/.config/homelab/cloudflare.env`.
 4. Plug in `Lucy` (same volume name, or the library paths break) and approve any macOS prompts for access to it.
 5. Point the `lab` and `*.lab` A records in Cloudflare at the new `tailscale ip -4`.

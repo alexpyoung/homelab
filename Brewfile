@@ -4,5 +4,6 @@ brew "lego"
 brew "node@22" # Seerr runtime and build
 
 cask "docker-desktop" # Homepage and FlareSolverr (compose.yaml)
+cask "protonvpn"      # qBittorrent only runs over its tunnel (qbittorrent-vpn.sh)
 brew "batt"      # caps charging at 80%: the MacBook is always on AC
 brew "tailscale" # tailscaled as a system daemon; the names in public DNS resolve to this machine's Tailscale IP
