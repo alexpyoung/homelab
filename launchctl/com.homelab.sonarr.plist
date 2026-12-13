@@ -16,8 +16,6 @@
         <key>Crashed</key>
         <true/>
     </dict>
-    <key>StandardOutPath</key>
-    <string>/usr/local/var/log/homelab.sonarr.log</string>
     <key>StandardErrorPath</key>
     <string>/usr/local/var/log/homelab.sonarr.error.log</string>
 </dict>

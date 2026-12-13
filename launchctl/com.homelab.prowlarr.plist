@@ -16,8 +16,6 @@
         <key>SuccessfulExit</key>
         <false/>
     </dict>
-    <key>StandardOutPath</key>
-    <string>/usr/local/var/log/homelab.prowlarr.log</string>
     <key>StandardErrorPath</key>
     <string>/usr/local/var/log/homelab.prowlarr.error.log</string>
 </dict>

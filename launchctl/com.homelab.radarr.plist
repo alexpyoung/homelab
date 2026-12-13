@@ -16,8 +16,6 @@
         <key>Crashed</key>
         <true/>
     </dict>
-    <key>StandardOutPath</key>
-    <string>/usr/local/var/log/homelab.radarr.log</string>
     <key>StandardErrorPath</key>
     <string>/usr/local/var/log/homelab.radarr.error.log</string>
 </dict>
