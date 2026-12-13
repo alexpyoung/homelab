@@ -14,6 +14,8 @@ main() {
             launchctl bootstrap "$domain" "$plist" && echo "Starting $service"
         fi
     done
+    # Bootstrapping doesn't start the media apps (no RunAtLoad); lucy starts them if Lucy is mounted.
+    ./lucy.sh attach
 }
 
 main "$@"

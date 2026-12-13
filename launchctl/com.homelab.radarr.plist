@@ -4,21 +4,17 @@
 <dict>
     <key>Label</key>
     <string>com.homelab.radarr</string>
-    <!-- Wait for the media volume: it can mount after login, and the app must not start without it. -->
     <key>ProgramArguments</key>
     <array>
-        <string>/bin/sh</string>
-        <string>-c</string>
-        <string>until /sbin/mount | /usr/bin/grep -q ' on /Volumes/Lucy '; do sleep 5; done; exec "$0"</string>
         <string>/Applications/Radarr.app/Contents/MacOS/Radarr</string>
     </array>
-    <key>RunAtLoad</key>
-    <true/>
-    <!-- Restart after a crash, but not after a clean exit (e.g. an app quitting to self-update). -->
+    <!-- Not started at load: `lucy attach` (com.homelab.lucy) starts it once /Volumes/Lucy is mounted.
+         Restart after a crash (signal), not after a clean quit (self-update, `lucy eject`).
+         SuccessfulExit would imply RunAtLoad, so it is not used here. -->
     <key>KeepAlive</key>
     <dict>
-        <key>SuccessfulExit</key>
-        <false/>
+        <key>Crashed</key>
+        <true/>
     </dict>
     <key>StandardOutPath</key>
     <string>/usr/local/var/log/homelab.radarr.log</string>

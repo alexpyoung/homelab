@@ -1,17 +1,21 @@
 #!/usr/bin/env bash
-# Plex and qBittorrent keep files open on the Lucy media drive, so they have to stop before it can be ejected.
-#   lucy eject   quit them cleanly, then eject Lucy
-#   lucy attach  if Lucy is mounted, start whichever of them isn't running
+# The media apps need the Lucy drive, which can mount after login, so their launchd jobs don't start at load:
+#   lucy attach  if Lucy is mounted, start whichever media app isn't running
 #                (launchctl/com.homelab.lucy.plist runs this at login and whenever /Volumes changes)
-# A clean quit exits 0, so launchd's KeepAlive (SuccessfulExit=false) doesn't restart them while Lucy is out.
+#   lucy eject   quit Plex and qBittorrent cleanly (they keep files open on Lucy), then eject it
+# launchd's KeepAlive only restarts a crash, so a clean quit leaves an app stopped while Lucy is out.
 
 readonly VOLUME=/Volumes/Lucy
-readonly APPS=(plex qbittorrent)
+# Started by attach; the first two are also quit by eject.
+readonly APPS=(plex qbittorrent radarr sonarr)
+readonly EJECT_APPS=(plex qbittorrent)
 
 binary() {
   case $1 in
     plex) echo "/Applications/Plex Media Server.app/Contents/MacOS/Plex Media Server" ;;
     qbittorrent) echo "/Applications/qBittorrent.app/Contents/MacOS/qBittorrent" ;;
+    radarr) echo "/Applications/Radarr.app/Contents/MacOS/Radarr" ;;
+    sonarr) echo "/Applications/Sonarr.app/Contents/MacOS/Sonarr" ;;
   esac
 }
 
@@ -50,7 +54,7 @@ eject() {
     return 1
   fi
   local app
-  for app in "${APPS[@]}"; do
+  for app in "${EJECT_APPS[@]}"; do
     if [[ -n $(pid_of "$app") ]]; then
       quit "$app" || return 1
     fi
@@ -63,7 +67,7 @@ eject() {
 
 attach() {
   if ! mounted; then
-    echo "$VOLUME is not mounted yet; Plex and qBittorrent start when it is" >&2
+    echo "$VOLUME is not mounted yet; the media apps start when it is" >&2
     return 1
   fi
   local app

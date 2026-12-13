@@ -4,8 +4,9 @@
 <dict>
     <key>Label</key>
     <string>com.homelab.lucy</string>
-    <!-- Starts Plex and qBittorrent once the Lucy drive is mounted again after `lucy eject` (a clean quit leaves
-         them stopped). /Volumes changes on every mount and unmount; lucy.sh only starts apps that aren't running. -->
+    <!-- Starts Plex, qBittorrent, Radarr and Sonarr once the Lucy drive is mounted: at login (their jobs have no
+         RunAtLoad) and again after `lucy eject` (a clean quit leaves them stopped). /Volumes changes on every mount
+         and unmount; lucy.sh only starts apps that aren't running. -->
     <key>ProgramArguments</key>
     <array>
         <string>/usr/local/bin/lucy</string>
