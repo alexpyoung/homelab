@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.homelab.heartbeat</string>
+    <!-- Pings the heartbeat Worker (heartbeat/) every 5 minutes; it emails when the pings stop.
+         The Worker URL and token live outside the repo in ~/.config/homelab/heartbeat.curlrc (curl config:
+         url, request = "POST", header = "Authorization: Bearer ..."). -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/sh</string>
+        <string>-c</string>
+        <string>exec /usr/bin/curl -fsS -o /dev/null --max-time 20 --retry 2 --config "$HOME/.config/homelab/heartbeat.curlrc"</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>StartInterval</key>
+    <integer>300</integer>
+    <key>StandardOutPath</key>
+    <string>/usr/local/var/log/homelab.heartbeat.log</string>
+    <key>StandardErrorPath</key>
+    <string>/usr/local/var/log/homelab.heartbeat.error.log</string>
+</dict>
+</plist>

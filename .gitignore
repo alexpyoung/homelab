@@ -8,3 +8,6 @@ homepage/config/proxmox.yaml
 # Claude Code local state
 .claude/worktrees/
 .claude/settings.local.json
+
+# Wrangler local state
+heartbeat/.wrangler/

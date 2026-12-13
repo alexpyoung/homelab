@@ -1,0 +1,15 @@
+// Deploy from this directory: npx wrangler deploy. See src/index.js for the secrets it needs.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "homelab-heartbeat",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  // Public on purpose: the Mac pings it from home; /ping needs the bearer token.
+  "routes": [{ "pattern": "heartbeat.alexyoung.io", "custom_domain": true }],
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "kv_namespaces": [{ "binding": "STATE", "id": "7cd2d710931143d0bd926beb49718738" }],
+  // Sends only to verified destination addresses (free); alexyoung.io is onboarded to Email Sending.
+  "send_email": [{ "name": "EMAIL" }],
+  "vars": { "ALERT_FROM": "homelab@alexyoung.io" }
+}
