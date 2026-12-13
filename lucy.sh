@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Plex and qBittorrent keep files open on the Lucy media drive, so they have to stop before it can be ejected.
 #   lucy eject   quit them cleanly, then eject Lucy
-#   lucy attach  if Lucy is mounted, start them, or restart them if they started before it was mounted
+#   lucy attach  if Lucy is mounted, start whichever of them isn't running
 #                (launchctl/com.homelab.lucy.plist runs this at login and whenever /Volumes changes)
 # A clean quit exits 0, so launchd's KeepAlive (SuccessfulExit=false) doesn't restart them while Lucy is out.
 
@@ -22,17 +22,6 @@ pid_of() {
 
 mounted() {
   mount | grep -q " on $VOLUME ("
-}
-
-# Epoch seconds when Lucy's device node appeared, i.e. when the drive was attached.
-attached_at() {
-  stat -f %c "$(df -P "$VOLUME" | awk 'NR == 2 { print $1 }')"
-}
-
-started_at() {
-  local lstart
-  lstart=$(LC_ALL=C ps -o lstart= -p "$1" | xargs)
-  LC_ALL=C date -j -f '%a %b %d %T %Y' "$lstart" +%s
 }
 
 quit() {
@@ -77,15 +66,10 @@ attach() {
     echo "$VOLUME is not mounted yet; Plex and qBittorrent start when it is" >&2
     return 1
   fi
-  local attached app pid
-  attached=$(attached_at)
+  local app
   for app in "${APPS[@]}"; do
-    pid=$(pid_of "$app")
-    if [[ -z $pid ]]; then
+    if [[ -z $(pid_of "$app") ]]; then
       start "$app"
-    elif (( $(started_at "$pid") < attached )); then
-      echo "$app started before $VOLUME was mounted; restarting it"
-      quit "$app" && start "$app"
     fi
   done
 }

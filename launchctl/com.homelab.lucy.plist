@@ -4,9 +4,8 @@
 <dict>
     <key>Label</key>
     <string>com.homelab.lucy</string>
-    <!-- Starts Plex and qBittorrent once the Lucy drive is mounted, and restarts them if they came up before it
-         (e.g. Lucy mounting late after a reboot). /Volumes changes on every mount and unmount; lucy.sh does nothing
-         unless Lucy is newly mounted. -->
+    <!-- Starts Plex and qBittorrent once the Lucy drive is mounted again after `lucy eject` (a clean quit leaves
+         them stopped). /Volumes changes on every mount and unmount; lucy.sh only starts apps that aren't running. -->
     <key>ProgramArguments</key>
     <array>
         <string>/usr/local/bin/lucy</string>
