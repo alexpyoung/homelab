@@ -52,6 +52,12 @@ $ lucy eject   # quits Plex and qBittorrent, then ejects
 They start again on their own when Lucy is plugged back in (`com.homelab.lucy`); `lucy attach` does the same by hand.
 ### Update Plex
 Auto-update is off (it relaunches Plex outside launchd). Install the new version over the old one, then restart `com.homelab.plex`.
+### Update Bazarr
+```
+$ brew upgrade bazarr
+$ launchctl kickstart -k gui/$(id -u)/com.homelab.bazarr
+```
+Its own updater is off; the UI's Restart button stops it rather than restarting it.
 ### Update Seerr
 Bump `version` in `init.sh`'s `seerr()`, then:
 ```
@@ -89,6 +95,7 @@ flowchart LR
         seerr
         radarr
         sonarr
+        bazarr
         prowlarr
         qbittorrent
         fs[(filesystem)]
@@ -97,6 +104,7 @@ flowchart LR
     nginx-->plex
     nginx-->radarr
     nginx-->sonarr
+    nginx-->bazarr
     nginx-->prowlarr
     nginx-->qbittorrent
     nginx-->flaresolverr
@@ -105,6 +113,9 @@ flowchart LR
     seerr-->plex
     radarr<-->prowlarr
     sonarr<-->prowlarr
+    bazarr-->radarr
+    bazarr-->sonarr
+    bazarr-->fs
     prowlarr-->flaresolverr
     prowlarr-->qbittorrent
     qbittorrent-->fs
