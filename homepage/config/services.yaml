@@ -32,6 +32,13 @@
           type: sonarr
           url: http://host.docker.internal:8989
           key: "{{HOMEPAGE_VAR_SONARR_KEY}}"
+    - Bazarr:
+        icon: bazarr.png
+        href: https://bazarr.lab.alexyoung.io
+        widget:
+          type: bazarr
+          url: http://host.docker.internal:6767
+          key: "{{HOMEPAGE_VAR_BAZARR_KEY}}"
     - Prowlarr:
         icon: prowlarr.png
         href: https://prowlarr.lab.alexyoung.io
