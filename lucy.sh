@@ -7,7 +7,7 @@
 
 readonly VOLUME=/Volumes/Lucy
 # Started by attach; the first two are also quit by eject.
-readonly APPS=(plex qbittorrent radarr sonarr)
+readonly APPS=(plex qbittorrent radarr sonarr bazarr)
 readonly EJECT_APPS=(plex qbittorrent)
 
 binary() {
@@ -16,10 +16,12 @@ binary() {
     qbittorrent) echo "/Applications/qBittorrent.app/Contents/MacOS/qBittorrent" ;;
     radarr) echo "/Applications/Radarr.app/Contents/MacOS/Radarr" ;;
     sonarr) echo "/Applications/Sonarr.app/Contents/MacOS/Sonarr" ;;
+    # Run by the Homebrew venv's Python, which macOS shows as the framework's Python.app binary.
+    bazarr) echo "[^ ]+/Python -u /opt/homebrew/opt/bazarr/libexec/bazarr/main\\.py" ;;
   esac
 }
 
-# By binary path rather than launchd job: Plex can also be running outside launchd.
+# By binary path (a regex) rather than launchd job: Plex can also be running outside launchd.
 pid_of() {
   pgrep -f "^$(binary "$1")( |$)" | head -n 1
 }

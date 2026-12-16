@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.homelab.bazarr</string>
+    <!-- Homebrew's formula (`brew upgrade` updates it), run without `brew services` (root, always on) and
+         without its launcher, bin/bazarr → bazarr.py: Bazarr's server only closes its database on SIGTERM,
+         so stopping the launcher orphans it. Run directly, launchd SIGKILLs it after ExitTimeOut.
+         The UI's Restart exits cleanly and so only stops it: restart with launchctl kickstart -k. -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/opt/bazarr/libexec/bin/python</string>
+        <string>-u</string>
+        <string>/opt/homebrew/opt/bazarr/libexec/bazarr/main.py</string>
+        <string>--no-update</string>
+    </array>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <!-- ffprobe for embedded subtitles. -->
+        <key>PATH</key>
+        <string>/opt/homebrew/opt/ffmpeg/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <!-- Normally set by bazarr.py; the UI's Restart and Shutdown write them. -->
+        <key>RESTARTFILE</key>
+        <string>/opt/homebrew/var/bazarr/bazarr.restart</string>
+        <key>STOPFILE</key>
+        <string>/opt/homebrew/var/bazarr/bazarr.stop</string>
+    </dict>
+    <!-- Not started at load: `lucy attach` (com.homelab.lucy) starts it once /Volumes/Lucy is mounted.
+         Restart after a crash (signal), not after a clean quit.
+         SuccessfulExit would imply RunAtLoad, so it is not used here. -->
+    <key>KeepAlive</key>
+    <dict>
+        <key>Crashed</key>
+        <true/>
+    </dict>
+    <key>StandardErrorPath</key>
+    <string>/usr/local/var/log/homelab.bazarr.error.log</string>
+</dict>
+</plist>
