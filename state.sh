@@ -13,6 +13,8 @@ readonly PLEX_PLIST=com.plexapp.plexmediaserver
 readonly DIRS=(
     "radarr|$APP_SUPPORT/Radarr"
     "sonarr|$HOME/.config/Sonarr"
+    "bazarr|/opt/homebrew/var/bazarr"
+    "bazarr-config|/opt/homebrew/etc/bazarr"
     "prowlarr|$APP_SUPPORT/Prowlarr"
     "qbittorrent|$APP_SUPPORT/qBittorrent"
     "qbittorrent-config|$HOME/.config/qBittorrent"
@@ -23,7 +25,7 @@ readonly DIRS=(
 
 readonly EXCLUDES=(
     --exclude=logs --exclude=Logs --exclude='logs.db*' --exclude=MediaCover --exclude=Sentry --exclude=asp
-    --exclude='*.pid' --exclude=Backups/update
+    --exclude='*.pid' --exclude=Backups/update --exclude=log --exclude=cache
     --exclude=Cache --exclude=Caches --exclude=Codecs --exclude=Drivers --exclude=Diagnostics
     --exclude='Crash Reports' --exclude=Updates --exclude='*.db-20*'
     # Databases are copied separately with sqlite3, which is safe while the app runs.
