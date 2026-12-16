@@ -180,7 +180,7 @@ Goal: manage fewer versions by hand. Prefer Homebrew (the Brewfile pins nothing,
 | Plex | plex.tv zip + checksum | Possible: `plex-media-server` cask (active, `auto_updates`) | Optional, small gain: updates need `brew upgrade --greedy plex-media-server`, and self-update stays off (it relaunches outside launchd). |
 | **Seerr** | source build in `/opt/seerr`, node@22, plist | Yes: official image `ghcr.io/seerr-team/seerr` (no formula, no release binaries) | **Do it.** Publish `127.0.0.1:5055`, bind-mount `/opt/seerr/config`, point Seerr's Plex/Radarr/Sonarr hosts at `host.docker.internal`; drop node@22, the pnpm install, the build and the plist; update `state.sh`, `init.sh`, README. |
 | FlareSolverr, Homepage (+ Seerr) | pinned tags in `compose.yaml` | Already Docker | Add Dependabot (`docker-compose` ecosystem): built into GitHub, no extra account. |
-| Bazarr | — | Homebrew formula (bottled) | Done in the Bazarr session (`claude/bazarr`): plist runs `main.py` directly with `--no-update`, not `brew services` (root, always on, ignores Lucy). |
+| Bazarr | — | Homebrew formula (bottled) | Done 2026-12-15: plist runs `main.py` directly with `--no-update`, not `brew services` (root, always on, ignores Lucy). |
 
 Stays native, never Docker: anything that writes media on Lucy (Plex, the *arrs, qBittorrent, Bazarr), since a bind mount of `/Volumes/Lucy` blocks `lucy eject`; and Plex, which gets no VideoToolbox hardware transcoding in Docker Desktop's VM.
 
