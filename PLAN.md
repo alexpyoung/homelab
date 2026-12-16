@@ -1,6 +1,6 @@
 # PLAN.md
 
-Started 2026-11-15, after ~5 months idle (previous commit 2026-06-09). Last updated 2026-12-13.
+Started 2026-11-15, after ~5 months idle (previous commit 2026-06-09). Last updated 2026-12-15.
 
 ## History
 
@@ -160,13 +160,29 @@ Leaning backup over mirror: the realistic risks here are deletions and botched m
 
 **Not chosen.** Staying on exFAT with Copy imports plus seeding limits (two copies only while seeding): workable without a drive, but exFAT offers nothing here. Wiping Lucy and re-downloading: 2.4 TB over the VPN, and old releases may have no seeders.
 
-### 8. Next, in order (reviewed 2026-12-13)
+### 8. Next, in order (reviewed 2026-12-15)
 1. Scheduled `state.sh backup` (daily launchd job, keeping the last N). Writes to Lucy for now; the second drive (§7) is a better target once it exists.
 2. §7, separate downloads from the library. Blocked on buying a second 4 TB drive; decide mirror vs backup first.
 3. ~~Install log rotation on the host (§5).~~ Done 2026-12-13.
 4. Quick checks: DMARC `p=reject` (§5). (The qBittorrent window was checked: it still shows, see §5.)
 5. Per-job failure alerts: the heartbeat only catches the whole Mac going down, so a lego renewal that keeps failing goes unnoticed until the cert expires.
-6. Deferred: 1337x split tunneling (§5), a way to notice pinned versions falling behind (Renovate for `compose.yaml`).
+6. Fewer hand-managed versions (§9): Seerr to Docker, then Dependabot for `compose.yaml`.
+7. Deferred: 1337x split tunneling (§5).
+8. Not needed (decided 2026-12-15): public Seerr, lab names on home Wi-Fi (§6). Access stays tailnet-only.
+
+### 9. Updates: let package managers own versions (reviewed 2026-12-15)
+Goal: manage fewer versions by hand. Prefer Homebrew (the Brewfile pins nothing, so `brew outdated` is the "falling behind" signal) and Docker images with a bot bumping tags. Replaces the earlier idea of Renovate. Checked with `brew info` and the GitHub API by the Bazarr session.
+
+| Component | Today | Move? | Decision |
+|---|---|---|---|
+| Radarr, Sonarr, Prowlarr | arm64 downloads in `init.sh` | No: Homebrew casks disabled | Keep; they update themselves. |
+| qBittorrent | pinned dmg | No: cask disabled | Keep; the one hand pin left, checked by hand. |
+| Plex | plex.tv zip + checksum | Possible: `plex-media-server` cask (active, `auto_updates`) | Optional, small gain: updates need `brew upgrade --greedy plex-media-server`, and self-update stays off (it relaunches outside launchd). |
+| **Seerr** | source build in `/opt/seerr`, node@22, plist | Yes: official image `ghcr.io/seerr-team/seerr` (no formula, no release binaries) | **Do it.** Publish `127.0.0.1:5055`, bind-mount `/opt/seerr/config`, point Seerr's Plex/Radarr/Sonarr hosts at `host.docker.internal`; drop node@22, the pnpm install, the build and the plist; update `state.sh`, `init.sh`, README. |
+| FlareSolverr, Homepage (+ Seerr) | pinned tags in `compose.yaml` | Already Docker | Add Dependabot (`docker-compose` ecosystem): built into GitHub, no extra account. |
+| Bazarr | — | Homebrew formula (bottled) | Done in the Bazarr session (`claude/bazarr`): plist runs `main.py` directly with `--no-update`, not `brew services` (root, always on, ignores Lucy). |
+
+Stays native, never Docker: anything that writes media on Lucy (Plex, the *arrs, qBittorrent, Bazarr), since a bind mount of `/Volumes/Lucy` blocks `lucy eject`; and Plex, which gets no VideoToolbox hardware transcoding in Docker Desktop's VM.
 
 ## Open questions
 - None. The Plex wrapper script (`plex.sh`) was removed 2026-11-17; the plist runs the app binary directly. If Plex loses access to `/Volumes/Lucy` after a reload, suspect TCC (external volume access) and restore the wrapper or grant Full Disk Access.
