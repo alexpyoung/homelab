@@ -41,7 +41,7 @@ Theme: **move local DNS from `*.local` to `*.lab` and make it work for other LAN
 - [x] dnsmasq **retired** (2026-11-15): brew service stopped and uninstalled. Superseded by public DNS → Tailscale IP (§3).
 
 ### 3. Access model (2026-11-15)
-Goal: easy, resilient access to every service from the host and the tailnet; limited public access later.
+Goal: easy, resilient access to every service from the host and the tailnet. Tailnet only (decided 2026-12-15): no public access planned.
 - [x] Names: `<service>.lab.alexyoung.io`, plus `lab.alexyoung.io` → Homepage. Subdomains, not paths: Plex and Seerr don't support a base path (Seerr's docs: "Base URLs cannot be configured").
 - [x] Dropped `.lab`, the `hosts` file and `/etc/hosts` management, and the self-signed TLS redirect blocks.
 - [x] Homepage v2.8.0 (Docker, compose) with widgets for Plex, Seerr, Radarr, Sonarr, Prowlarr and qBittorrent. FlareSolverr moved into the same `compose.yaml`, pinned to v3.5.2.
@@ -49,7 +49,7 @@ Goal: easy, resilient access to every service from the host and the tailnet; lim
 - [x] Fill `.env` from `.env.example`. qBittorrent has no Web UI login, so its two vars stay empty.
 - [x] Host cleanup: `/etc/hosts` homelab block, the root-owned `opt/` dir and `nginx/certs/` removed from the main checkout.
 - [x] First start (2026-11-15): nginx reloaded on the new vhosts, pre-compose `flaresolverr` container removed, `docker compose up -d` from the main checkout. Every `*.lab.alexyoung.io` name answers, and all Homepage widgets show live data.
-- [x] Public hostnames removed (2026-11-16): `tv.alexyoung.io`, `watch.alexyoung.io` and `tv.vasvikejriwal.com` vhosts dropped; their DNS records were already gone. Public Seerr is next.
+- [x] Public hostnames removed (2026-11-16): `tv.alexyoung.io`, `watch.alexyoung.io` and `tv.vasvikejriwal.com` vhosts dropped; their DNS records were already gone.
 
 ### 4. TLS — evaluation (2026-11-15)
 **Constraint:** the names resolve to a Tailscale CGNAT IP, so Let's Encrypt can't reach the server. The HTTP-01 and TLS-ALPN-01 challenges are out; **DNS-01 is the only option**, which needs API access to the DNS zone. DNS-01 also allows a wildcard cert (`*.lab.alexyoung.io` + `lab.alexyoung.io`): one cert for every service, with no per-service changes when services are added.
@@ -99,14 +99,14 @@ Goal: easy, resilient access to every service from the host and the tailnet; lim
 ### 6. Deferred options (2026-11-16)
 Researched, not started. Pick up from here.
 
-**Public Seerr**
+**Public Seerr** — not needed (decided 2026-12-15): Seerr stays tailnet-only. Kept for reference.
 - **Recommended: Cloudflare Tunnel.** `cloudflared` as a launchd job dials out to Cloudflare; no open ports, home IP stays hidden, works behind CGNAT, free. Token stored outside the repo like the DNS token; public hostname → `http://localhost:5055` (skip nginx).
 - Hostname must be one level deep (`seerr.alexyoung.io`, `requests.alexyoung.io`): the free Universal SSL cert covers `*.alexyoung.io`, not `seerr.lab.alexyoung.io` (that needs Advanced Certificate Manager, ~$10/mo). `seerr.lab` keeps working on the tailnet unchanged.
 - Optional Cloudflare Access in front (email code / Google); Seerr already has its own Plex login.
 - Rejected: Tailscale Funnel (only `*.ts.net` names), router port forward (exposes home IP), VPS proxy (another machine).
 - Plex stays private; if ever needed, use Plex Remote Access (Cloudflare's terms forbid video streaming through a tunnel).
 
-**`*.lab.alexyoung.io` on home Wi-Fi (off the tailnet)**
+**`*.lab.alexyoung.io` on home Wi-Fi (off the tailnet)** — not needed (decided 2026-12-15): every device that uses the lab names is on the tailnet. Kept for reference. The allow-list prerequisite below still applies on its own: nginx listens on `*:443`, so a LAN device that sends a lab name (SNI and Host) to `192.168.1.161` reaches the admin apps without logging in.
 - The names resolve to the Tailscale IP, so they fail off-tailnet. Devices need `192.168.1.161` instead (reserve it via DHCP); nginx and the wildcard cert work unchanged.
 - **Recommended: router DNS override** for `lab.alexyoung.io` + `*.lab.alexyoung.io` → `192.168.1.161`, if the router supports wildcards.
 - **Prerequisite:** today the tailnet is the only guard on the admin apps (Radarr, Sonarr, Prowlarr and qBittorrent skip login for requests from nginx). Before LAN devices can reach nginx, add an allow list to the admin vhosts (radarr, sonarr, prowlarr, qbittorrent, flaresolverr): `allow 127.0.0.1; allow 100.64.0.0/10; deny all;`. Seerr and Homepage stay open to the LAN. Plex apps on the LAN already find the server through plex.tv.
@@ -166,7 +166,7 @@ Leaning backup over mirror: the realistic risks here are deletions and botched m
 3. ~~Install log rotation on the host (§5).~~ Done 2026-12-13.
 4. Quick checks: DMARC `p=reject` (§5). (The qBittorrent window was checked: it still shows, see §5.)
 5. Per-job failure alerts: the heartbeat only catches the whole Mac going down, so a lego renewal that keeps failing goes unnoticed until the cert expires.
-6. Deferred: 1337x split tunneling (§5), public Seerr and home Wi-Fi access (§6), a way to notice pinned versions falling behind (Renovate for `compose.yaml`).
+6. Deferred: 1337x split tunneling (§5), a way to notice pinned versions falling behind (Renovate for `compose.yaml`).
 
 ## Open questions
 - None. The Plex wrapper script (`plex.sh`) was removed 2026-11-17; the plist runs the app binary directly. If Plex loses access to `/Volumes/Lucy` after a reload, suspect TCC (external volume access) and restore the wrapper or grant Full Disk Access.

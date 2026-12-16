@@ -24,7 +24,7 @@ Personal media homelab running natively on a single Apple Silicon Mac. FlareSolv
 | qBittorrent  | Download client (Web UI only) | launchd → `/Applications/qBittorrent.app` (agent app, no Dock icon) | 8080  |
 | FlareSolverr | Cloudflare challenge solver   | Docker (compose)                          | 8191  |
 
-Flow: Seerr → Radarr/Sonarr ↔ Prowlarr → qBittorrent → filesystem ← Plex; Bazarr follows Radarr/Sonarr and writes `.srt` files next to the media. See the mermaid diagram in `README.md`. Access: every service is `<service>.lab.alexyoung.io`, plus `lab.alexyoung.io` for Homepage. Public DNS has `lab` and `*.lab` A records pointing at the homelab's Tailscale IP, so the names work on the host and anywhere on the tailnet, and nowhere else. Public internet access is deferred (see `PLAN.md`).
+Flow: Seerr → Radarr/Sonarr ↔ Prowlarr → qBittorrent → filesystem ← Plex; Bazarr follows Radarr/Sonarr and writes `.srt` files next to the media. See the mermaid diagram in `README.md`. Access: every service is `<service>.lab.alexyoung.io`, plus `lab.alexyoung.io` for Homepage. Public DNS has `lab` and `*.lab` A records pointing at the homelab's Tailscale IP, so the names work on the host and anywhere on the tailnet, and nowhere else. No public internet access, by choice (see `PLAN.md`).
 
 ## Layout
 
