@@ -161,11 +161,11 @@ Leaning backup over mirror: the realistic risks here are deletions and botched m
 **Not chosen.** Staying on exFAT with Copy imports plus seeding limits (two copies only while seeding): workable without a drive, but exFAT offers nothing here. Wiping Lucy and re-downloading: 2.4 TB over the VPN, and old releases may have no seeders.
 
 ### 8. Next, in order (reviewed 2026-12-15)
-1. Scheduled `state.sh backup` (daily launchd job, keeping the last N). Writes to Lucy for now; the second drive (§7) is a better target once it exists.
+1. Scheduled `state.sh backup` (daily launchd job, keeping the last N). Writes to Lucy for now; the second drive (§7) is a better target once it exists. Pair with an off-site copy (§10).
 2. §7, separate downloads from the library. Blocked on buying a second 4 TB drive; decide mirror vs backup first.
 3. ~~Install log rotation on the host (§5).~~ Done 2026-12-13.
 4. Quick checks: DMARC `p=reject` (§5). (The qBittorrent window was checked: it still shows, see §5.)
-5. Per-job failure alerts: the heartbeat only catches the whole Mac going down, so a lego renewal that keeps failing goes unnoticed until the cert expires.
+5. Per-job failure alerts: the heartbeat only catches the whole Mac going down, so a lego renewal that keeps failing goes unnoticed until the cert expires. Try Uptime Kuma before writing anything custom (§10).
 6. Fewer hand-managed versions (§9): Seerr to Docker, then Dependabot for `compose.yaml`.
 7. Deferred: 1337x split tunneling (§5).
 8. Not needed (decided 2026-12-15): public Seerr, lab names on home Wi-Fi (§6). Access stays tailnet-only.
@@ -183,6 +183,15 @@ Goal: manage fewer versions by hand. Prefer Homebrew (the Brewfile pins nothing,
 | Bazarr | — | Homebrew formula (bottled) | Done 2026-12-15: plist runs `main.py` directly with `--no-update`, not `brew services` (root, always on, ignores Lucy). |
 
 Stays native, never Docker: anything that writes media on Lucy (Plex, the *arrs, qBittorrent, Bazarr), since a bind mount of `/Volumes/Lucy` blocks `lucy eject`; and Plex, which gets no VideoToolbox hardware transcoding in Docker Desktop's VM.
+
+### 10. Ideas (2026-12-15, not decided)
+Common in similar setups and missing here, best first.
+1. **Off-site state backup.** `state.sh` archives sit next to the Mac (Lucy, later the second drive): theft, fire or a surge loses media and databases together. `restic` (Homebrew) to encrypted object storage (e.g. Backblaze B2); app state is small, so cost is negligible. Media is re-downloadable; watch history, *arr libraries and settings aren't. Fold into §8.1.
+2. **Uptime Kuma** (Docker, `compose.yaml`): HTTP checks per service, alerts by email/push, and TLS expiry monitoring, which catches failing lego renewals. Covers most of §8.5 off the shelf; the heartbeat still covers the whole Mac going down.
+3. **App notifications** (Radarr/Sonarr/Prowlarr/Seerr → Settings → Connect, e.g. ntfy or Pushover, same channel as 2): failed downloads/imports, health warnings (disabled indexer, missing root folder), new requests. Would have surfaced the 1337x ban and the White Lotus import sooner.
+4. **Drive health and free space**: Lucy is one spinning disk, 1.4 TB free, unmonitored. SMART often doesn't pass through USB on macOS; a free-space check is a one-liner. Matters more with §7's second drive.
+5. **Unpackerr** (Docker): extracts `.rar` releases the *arrs can't import. Only if stuck rar imports show up.
+6. **Tautulli** (Plex stats) and **Recyclarr** (TRaSH quality profiles synced into the *arrs). Recyclarr would replace the deliberate "seeders decide, no custom formats" ranking (`CLAUDE.md`), so only if quality starts to matter more than availability.
 
 ## Open questions
 - None. The Plex wrapper script (`plex.sh`) was removed 2026-11-17; the plist runs the app binary directly. If Plex loses access to `/Volumes/Lucy` after a reload, suspect TCC (external volume access) and restore the wrapper or grant Full Disk Access.
